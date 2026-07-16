@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Borakume muda a pontuação do produto conforme SEU perfil: alergias, diabetes, fitness ou vegano.">
+<title>Borakume — O mesmo produto é bom para você?</title>
+
+<!-- Fonts + compiled Tailwind styles reused from the Jano template (css/style.css) -->
+<link rel="stylesheet" type="text/css" href="./fonts/recoleta/stylesheet.css" media="all">
+<link rel="stylesheet" type="text/css" href="./fonts/gordita/stylesheet.css" media="all">
+<link rel="stylesheet" type="text/css" href="./fonts/bootstrap-icons/font-css.css" media="all">
+<link rel="stylesheet" type="text/css" href="./css/style.css">
+
+<style>
+  /* ===== Borakume palette (overrides the template's --prime-* variables) ===== */
+  :root {
+    --heading    : #1F2937;
+    --text-color : #374151;
+    --prime-one  : #10B981; /* green */
+    --prime-two  : #10B981;
+    --prime-three: #10B981;
+    --prime-four : #3B82F6; /* blue */
+    --prime-five : #3B82F6;
+    --prime-ten  : #10B981;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { overflow-x: hidden; }
+
+  /* ===== accent underline behind headline keywords (replaces template's hardcoded hex before:bg) ===== */
+  .accent-underline { position: relative; z-index: 1; }
+  .accent-underline::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 3px;
+    bottom: 10px;
+    width: 97%;
+    height: 12px;
+    opacity: .55;
+  }
+  .accent-underline.green::before { background: #6EE7B7; }
+  .accent-underline.blue::before { background: #93C5FD; }
+
+  /* ===== sticky nav (simplified from theme-main-menu, single page) ===== */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .site-header .inner { max-width: 1140px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .site-header .logo { font-family: Recoleta; font-weight: 700; font-size: 22px; color: #1F2937; }
+  .site-header .logo span { color: #10B981; }
+  .site-header nav { display: flex; gap: 28px; }
+  .site-header nav a { font-family: gordita; font-size: 15px; color: #1F2937; text-decoration: none; }
+  .site-header nav a:hover { color: #10B981; }
+  .site-header .nav-links-mobile-toggle { display: none; }
+  @media (max-width: 860px) {
+    .site-header nav { display: none; }
+  }
+
+  /* ===== pill CTA buttons ===== */
+  .btn-borakume {
+    display: inline-block;
+    background-color: #10B981;
+    color: #fff !important;
+    border: none;
+    cursor: pointer;
+    font-family: gordita;
+  }
+  .btn-borakume:hover { background-color: #0ea371; }
+  .btn-borakume-outline {
+    display: inline-block;
+    background-color: transparent;
+    border: 2px solid #10B981;
+    color: #10B981 !important;
+    cursor: pointer;
+    font-family: gordita;
+  }
+  .btn-borakume-outline:hover { background-color: #10B981; color: #fff !important; }
+
+  /* ===== hero scenario chip icon circles ===== */
+  .chip-icon {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ===== profile cards ===== */
+  .card-profile { cursor: pointer; border: 2px solid transparent; transition: border-color .25s ease; }
+  .card-profile.active { border-color: #10B981; }
+  .icon-circle {
+    position: relative;
+    border-radius: 50%;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    font-size: 34px;
+  }
+  .detail-note { color: #10B981; font-weight: 600; font-size: 14px; }
+
+  /* ===== small "premium" lock badge overlaid on a feature icon ===== */
+  .lock-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1F2937;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    box-shadow: 0 3px 8px rgba(17,24,39,0.25);
+  }
+
+  #example-product {
+    transition: opacity .25s ease;
+  }
+
+  /* ===== comparison table ===== */
+  .comparison-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 15px; overflow: hidden; box-shadow: 0px 30px 60px rgba(19,45,73,0.06); }
+  .comparison-table th, .comparison-table td { padding: 18px 22px; text-align: center; font-size: 16px; }
+  .comparison-table th:first-child, .comparison-table td:first-child { text-align: left; font-weight: 500; }
+  .comparison-table thead th { background: #1F2937; color: #fff; font-weight: 600; }
+  .comparison-table tbody tr:nth-child(even) { background: #F9FBFF; }
+  .comparison-table td.yes { color: #10B981; font-weight: 700; }
+
+  /* ===== pricing premium card override (white text on green) ===== */
+  .pr-column.premium * { color: #fff; }
+  .pr-column.premium { background-color: #10B981 !important; }
+  .pr-column.premium .pr-header { border-bottom-color: rgba(255,255,255,0.35) !important; }
+  .pr-column.premium li::before { color: #fff !important; }
+  .pr-column.free { background-color: #F3F4F6 !important; }
+
+  /* ===== FAQ accordion arrow rotation (vanilla JS toggles .collapsed / .show) ===== */
+  .accordion-button:not(.collapsed) .faq-arrow { transform: rotate(45deg); }
+  .faq-arrow { display: inline-block; margin-left: auto; font-size: 20px; color: #10B981; transition: transform .2s ease; }
+
+  /* ===== footer ===== */
+  .site-footer { background-color: #1F2937; color: #D1D5DB; }
+  .site-footer h4 { color: #fff; font-size: 14px; letter-spacing: 1px; margin-bottom: 16px; }
+  .site-footer a { color: #D1D5DB; }
+  .site-footer a:hover { color: #10B981; }
+
+  /* ===== supplemental spacing utilities (values not present in the compiled template CSS) ===== */
+  @media (min-width: 1200px) and (max-width: 1399px) { .\32xl\:text-\[56px\] { font-size: 56px; } }
+  .leading-\[1\.6em\] { line-height: 1.6em; }
+  @media (min-width: 992px) and (max-width: 1199.98px) { .lg\:mb-\[35px\] { margin-bottom: 35px; } }
+  @media (min-width: 992px) and (max-width: 1199.98px) { .lg\:mt-\[40px\] { margin-top: 40px; } }
+  @media (min-width: 992px) and (max-width: 1199.98px) { .lg\:py-\[80px\] { padding-top: 80px; padding-bottom: 80px; } }
+  .m-\[18px_0_30px\] { margin: 18px 0 30px; }
+  .mb-\[14px\] { margin-bottom: 14px; }
+  .mb-\[20px\] { margin-bottom: 20px; }
+  .mb-\[24px\] { margin-bottom: 24px; }
+  .mb-\[4px\] { margin-bottom: 4px; }
+  .mb-\[6px\] { margin-bottom: 6px; }
+  .mb-\[8px\] { margin-bottom: 8px; }
+  @media (min-width: 768px) and (max-width: 991.98px) { .md\:mt-\[40px\] { margin-top: 40px; } }
+  @media (min-width: 768px) and (max-width: 991.98px) { .md\:py-\[80px\] { padding-top: 80px; padding-bottom: 80px; } }
+  @media (min-width: 768px) and (max-width: 991.98px) { .md\:text-\[36px\] { font-size: 36px; } }
+  .mt-\[18px\] { margin-top: 18px; }
+  .mt-\[20px\] { margin-top: 20px; }
+  .mt-\[80px\] { margin-top: 80px; }
+  .mt-\[8px\] { margin-top: 8px; }
+  .mx-\[-8px\] { margin-left: -8px; margin-right: -8px; }
+  .p-\[0_28px_28px\] { padding: 0 28px 28px; }
+  .p-\[0_45px\] { padding: 0 45px; }
+  .p-\[16px_20px\] { padding: 16px 20px; }
+  .p-\[22px_18px\] { padding: 22px 18px; }
+  .p-\[24px_28px\] { padding: 24px 28px; }
+  .p-\[35px_40px\] { padding: 35px 40px; }
+  .p-\[40px_30px\] { padding: 40px 30px; }
+  .pb-\[32px\] { padding-bottom: 32px; }
+  .px-\[8px\] { padding-left: 8px; padding-right: 8px; }
+  .py-\[140px\] { padding-top: 140px; padding-bottom: 140px; }
+  .rounded-\[8px\] { border-radius: 8px; }
+  @media (min-width: 576px) and (max-width: 767.98px) { .sm\:mt-\[40px\] { margin-top: 40px; } }
+  @media (min-width: 576px) and (max-width: 767.98px) { .sm\:py-\[80px\] { padding-top: 80px; padding-bottom: 80px; } }
+  @media (max-width: 575.98px) { .xsm\:mt-\[40px\] { margin-top: 40px; } }
+  @media (max-width: 575.98px) { .xsm\:py-\[80px\] { padding-top: 80px; padding-bottom: 80px; } }
+  .items-stretch { align-items: stretch; }
+
+  /* ===== decorative floating wellness/food icons + scroll parallax ===== */
+  .has-floaters { overflow: hidden; }
+  .has-floaters > .container { position: relative; z-index: 1; }
+  .float-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .float-layer .fi-wrap { position: absolute; }
+  .float-layer .fi { display: inline-block; filter: drop-shadow(0 8px 16px rgba(16,24,40,0.08)); }
+
+  @keyframes float-bob-a { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-18px) rotate(8deg); } }
+  @keyframes float-bob-b { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(16px) rotate(-7deg); } }
+  @keyframes float-bob-c { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-12px) scale(1.08); } }
+  .fi.a { animation: float-bob-a 6s ease-in-out infinite; }
+  .fi.b { animation: float-bob-b 7.5s ease-in-out infinite; }
+  .fi.c { animation: float-bob-c 5.5s ease-in-out infinite; }
+
+  /* on small screens the decorative icons/blobs are hidden entirely so they never sit behind or crowd the text */
+  @media (max-width: 768px) {
+    .float-layer { display: none; }
+  }
+
+  /* ===== soft parallax blobs behind section content ===== */
+  .parallax-blob { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; }
+
+  /* ===== scroll-reveal (sections & cards animate in as they enter the viewport) ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1);
+    will-change: opacity, transform;
+  }
+  .reveal.reveal-left { transform: translateX(-40px); }
+  .reveal.reveal-right { transform: translateX(40px); }
+  .reveal.reveal-zoom { transform: scale(.92); }
+  .reveal.in-view { opacity: 1; transform: none; }
+
+  /* stagger repeated card grids so they don't all animate at once */
+  .testimonial-grid > div:nth-child(2) .reveal { transition-delay: .1s; }
+  .testimonial-grid > div:nth-child(3) .reveal { transition-delay: .2s; }
+  .testimonial-grid > div:nth-child(4) .reveal { transition-delay: .3s; }
+  .testimonial-grid > div:nth-child(5) .reveal { transition-delay: .4s; }
+  .accordion-style-one .accordion-item:nth-child(2).reveal { transition-delay: .08s; }
+  .accordion-style-one .accordion-item:nth-child(3).reveal { transition-delay: .16s; }
+  .accordion-style-one .accordion-item:nth-child(4).reveal { transition-delay: .24s; }
+  .accordion-style-one .accordion-item:nth-child(5).reveal { transition-delay: .32s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fi { animation: none !important; }
+    .fi-wrap { transform: none !important; }
+    .parallax-blob { transform: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+
+  /* ===== responsive grid stacking (mobile) ===== */
+  @media (max-width: 768px) {
+    .grid-3, .grid-4, .grid-2, .testimonial-grid { display: flex; flex-direction: column; }
+    .grid-3 > *, .grid-4 > *, .grid-2 > *, .testimonial-grid > * { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; margin-bottom: 20px; }
+    button.btn-borakume, button.btn-borakume-outline { width: 100%; text-align: center; }
+
+    .comparison-table thead { display: none; }
+    .comparison-table, .comparison-table tbody, .comparison-table tr, .comparison-table td { display: block; width: 100%; }
+    .comparison-table tr { margin-bottom: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
+    .comparison-table td { display: flex; justify-content: space-between; text-align: right; padding: 12px 18px; }
+    .comparison-table td:first-child { text-align: left; background: #F9FBFF; }
+    .comparison-table td::before { content: attr(data-label); font-weight: 600; color: #1F2937; text-align: left; }
+  }
+</style>
+</head>
+
+<body class="overflow-x-hidden">
+
+<!-- ===== NAV ===== -->
+<header class="site-header">
+  <div class="inner">
+    <div class="logo">🥗 BORA<span>KUME</span></div>
+    <nav>
+      <a href="#perfil">Seu perfil</a>
+      <a href="#comparacao">Comparação</a>
+      <a href="#premium">Premium</a>
+      <a href="#precos">Preços</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#cta" class="btn-borakume tran3s leading-[42px] p-[0_28px] rounded-[50px] font-medium text-[15px]">Quero acesso</a>
+  </div>
+</header>
+
+<!-- ===== [1] HERO SECTION ===== -->
+<section class="hero-banner-three has-floaters relative pt-[110px] pb-[90px] lg:pt-[70px] lg:pb-[60px]" style="background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 70%);">
+  <div class="float-layer" aria-hidden="true">
+    <div class="parallax-blob" data-parallax="0.06" style="width:420px; height:420px; top:-10%; left:-8%; background:#6EE7B7; opacity:.35;"></div>
+    <div class="parallax-blob" data-parallax="0.10" style="width:320px; height:320px; bottom:-12%; right:-6%; background:#93C5FD; opacity:.3;"></div>
+    <div class="fi-wrap" data-parallax="0.12" style="top:12%; left:6%;"><span class="fi a" style="font-size:38px;">🥑</span></div>
+    <div class="fi-wrap" data-parallax="0.20" style="top:20%; right:8%;"><span class="fi b" style="font-size:32px;">🍎</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.08" style="top:62%; left:12%;"><span class="fi c" style="font-size:30px;">🥦</span></div>
+    <div class="fi-wrap" data-parallax="0.16" style="top:70%; right:14%;"><span class="fi a" style="font-size:34px;">🍊</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.10" style="top:40%; left:2%;"><span class="fi b" style="font-size:26px;">🌿</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.22" style="top:8%; right:28%;"><span class="fi c" style="font-size:24px;">💧</span></div>
+  </div>
+  <div class="container">
+    <div class="flex flex-wrap mx-[-12px] justify-center">
+      <div class="xl:w-9/12 lg:w-10/12 w-full flex-[0_0_auto] px-[12px] max-w-full text-center">
+
+        <a href="#perfil" class="slogan inline-block group leading-[initial] text-black text-[16px] p-[5px_10px_5px_15px] rounded-[20px] lg:text-[14px] md:text-[14px] sm:text-[14px] xsm:text-[14px]" style="background: rgba(16,185,129,0.12);">
+          <strong class="font-medium" style="color:#10B981;">Novo</strong> — pontuação que muda conforme o SEU perfil de saúde
+        </a>
+
+        <h1 class="hero-heading font-bold mt-[35px] mb-[30px] text-[64px] leading-[1.15em] tracking-[-1.5px] 2xl:text-[56px] lg:text-[42px] md:text-[36px] sm:text-[32px] xsm:text-[30px]" style="font-family: Recoleta; color:#1F2937;">O mesmo produto é bom para você?</h1>
+
+        <p class="text-[22px] 2xl:text-[20px] lg:text-[19px] md:text-[18px] sm:text-[18px] xsm:text-[17px] leading-[1.6em] mb-[55px] lg:mb-[35px]" style="max-width: 640px; margin-left:auto; margin-right:auto;">Borakume muda a pontuação conforme <strong>SEU</strong> perfil. Para alergias, diabetes, fitness ou vegano.</p>
+
+        <div class="flex flex-wrap justify-center mx-[-12px] grid-3" style="margin-bottom:55px;">
+          <div class="xl:w-4/12 lg:w-4/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+            <div class="card-one flex items-center shadow-[0_20px_40px_rgba(0,0,0,0.08)] p-[22px_18px] rounded-[20px] bg-white text-left h-full">
+              <div class="chip-icon" style="background-color:#FEE2E2;">🚫</div>
+              <p class="!pl-[1rem] !m-0 text-[15px] leading-[1.5em]"><strong>Mãe com APLV:</strong> Iogurte comum? Tem leite escondido</p>
+            </div>
+          </div>
+          <div class="xl:w-4/12 lg:w-4/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+            <div class="card-one flex items-center shadow-[0_20px_40px_rgba(0,0,0,0.08)] p-[22px_18px] rounded-[20px] bg-white text-left h-full">
+              <div class="chip-icon" style="background-color:#FEF3C7;">🚫</div>
+              <p class="!pl-[1rem] !m-0 text-[15px] leading-[1.5em]"><strong>Diabético:</strong> Biscoito integral? 30g carbo, 5g proteína</p>
+            </div>
+          </div>
+          <div class="xl:w-4/12 lg:w-4/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+            <div class="card-one flex items-center shadow-[0_20px_40px_rgba(0,0,0,0.08)] p-[22px_18px] rounded-[20px] bg-white text-left h-full">
+              <div class="chip-icon" style="background-color:#EDE9FE;">🚫</div>
+              <p class="!pl-[1rem] !m-0 text-[15px] leading-[1.5em]"><strong>Vegano:</strong> E-120? É inseto, não beterraba</p>
+            </div>
+          </div>
+        </div>
+
+        <a href="#perfil" class="btn-borakume tran3s leading-[60px] p-[0_45px] rounded-[50px] font-medium text-[18px]">Descubra seu perfil</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== [2] QUAL É SEU PERFIL? ===== -->
+<section id="perfil" class="has-floaters relative pt-[140px] pb-[60px] lg:pt-[90px] md:pt-[90px] sm:pt-[90px] xsm:pt-[90px]">
+  <div class="float-layer" aria-hidden="true">
+    <div class="fi-wrap hide-mobile" data-parallax="0.10" style="top:6%; left:4%;"><span class="fi b" style="font-size:28px;">🥕</span></div>
+    <div class="fi-wrap" data-parallax="0.18" style="top:15%; right:5%;"><span class="fi a" style="font-size:30px;">🍇</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.14" style="bottom:8%; left:8%;"><span class="fi c" style="font-size:26px;">🧘</span></div>
+  </div>
+  <div class="container">
+    <div class="title-style-four reveal text-center pb-[70px] lg:pb-10 md:pb-10 sm:pb-10 xsm:pb-10">
+      <div class="sc-title-two text-[15px] tracking-[3px] uppercase pb-[22px] lg:text-[14px] lg:pb-2.5 md:text-[14px] md:pb-2.5 sm:text-[14px] sm:pb-2.5 xsm:text-[14px] xsm:pb-2.5" style="color:#10B981;">Personalização</div>
+      <h2 class="main-title font-medium !m-0 tracking-[-1.5px]" style="color:#1F2937;">Escolha <span class="accent-underline green inline-block">seu perfil</span></h2>
+    </div>
+
+    <div class="flex flex-wrap mx-[-12px] xxl:mx-[-24px] grid-4">
+      <div class="xl:w-3/12 lg:w-3/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four card-profile text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" data-profile="allergenic" style="transition-delay:0s;">
+          <div class="icon-circle" style="background-color:#FEE2E2;">⚠️</div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Alergênicos</h4>
+          <p class="mb-[15px] text-[15px]">Para celíacos e mães de crianças com APLV</p>
+          <p class="detail-note">Score binário: PODE ou NÃO PODE</p>
+        </div>
+      </div>
+
+      <div class="xl:w-3/12 lg:w-3/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four card-profile text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" data-profile="chronic" style="transition-delay:0.1s;">
+          <div class="icon-circle" style="background-color:#DBEAFE;">💊</div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Saúde Crônica</h4>
+          <p class="mb-[15px] text-[15px]">Diabéticos, hipertensos, renais</p>
+          <p class="detail-note">Nutrientes: sódio, açúcar, potássio</p>
+        </div>
+      </div>
+
+      <div class="xl:w-3/12 lg:w-3/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four card-profile text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" data-profile="fitness" style="transition-delay:0.2s;">
+          <div class="icon-circle" style="background-color:#FEF3C7;">💪</div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Fitness</h4>
+          <p class="mb-[15px] text-[15px]">Atletas e ganho muscular</p>
+          <p class="detail-note">Custo-benefício de macros</p>
+        </div>
+      </div>
+
+      <div class="xl:w-3/12 lg:w-3/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four card-profile text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" data-profile="vegan" style="transition-delay:0.3s;">
+          <div class="icon-circle" style="background-color:#D1FAE5;">🌱</div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Vegano</h4>
+          <p class="mb-[15px] text-[15px]">Pessoas plant-based</p>
+          <p class="detail-note">Códigos químicos traduzidos</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="example-product" class="hidden mt-[60px] text-center" style="max-width: 480px; margin-left:auto; margin-right:auto;">
+      <div class="p-[35px_40px] rounded-[15px]" style="background:#F9FBFF; box-shadow:0px_30px_60px_rgba(19,45,73,0.04);">
+        <h4 class="font-medium text-[22px] mb-[10px]">Iogurte Natural Inteiro</h4>
+        <p class="mb-[4px]">Score genérico (Yuka): 7/10</p>
+        <p id="example-score" class="font-medium text-[20px]" style="color:#10B981;">Score Borakume: —</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== [3] TABELA COMPARATIVA ===== -->
+<section id="comparacao" class="has-floaters relative pt-[140px] pb-[100px] lg:pt-[90px] lg:pb-[60px] md:pt-[90px] md:pb-[60px] sm:pt-[90px] sm:pb-[60px] xsm:pt-[90px] xsm:pb-[60px]" style="background:#F8FAFE;">
+  <div class="float-layer" aria-hidden="true">
+    <div class="parallax-blob" data-parallax="0.07" style="width:360px; height:360px; top:-8%; right:-10%; background:#93C5FD; opacity:.25;"></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.11" style="top:8%; left:5%;"><span class="fi a" style="font-size:28px;">🍋</span></div>
+    <div class="fi-wrap" data-parallax="0.17" style="top:18%; right:6%;"><span class="fi b" style="font-size:26px;">🥒</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.13" style="bottom:10%; left:10%;"><span class="fi c" style="font-size:24px;">🍅</span></div>
+  </div>
+  <div class="container">
+    <div class="title-style-four reveal text-center pb-[60px] lg:pb-10 md:pb-10 sm:pb-10 xsm:pb-10">
+      <div class="sc-title-two text-[15px] tracking-[3px] uppercase pb-[22px] lg:text-[14px] lg:pb-2.5 md:text-[14px] md:pb-2.5 sm:text-[14px] sm:pb-2.5 xsm:text-[14px] xsm:pb-2.5" style="color:#3B82F6;">Comparativo</div>
+      <h2 class="main-title font-medium !m-0 tracking-[-1.5px]" style="color:#1F2937;">Por que Yuka/Desrotulando <span class="accent-underline blue inline-block">não bastam</span></h2>
+    </div>
+
+    <table class="comparison-table reveal">
+      <thead>
+        <tr>
+          <th>Recurso</th>
+          <th>Yuka</th>
+          <th>Desrotulando</th>
+          <th>Borakume</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="Recurso">Score genérico</td>
+          <td data-label="Yuka" class="yes">✅</td>
+          <td data-label="Desrotulando" class="yes">✅</td>
+          <td data-label="Borakume" class="yes">✅</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">Score personalizado por perfil</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">Alerta alérgenos (binário)</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">Nutrientes críticos (crônicos)</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">Tradução vegana</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">IA de áudio (acessibilidade)</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅ Grátis</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">Gamificação do carrinho</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅ Premium</td>
+        </tr>
+        <tr>
+          <td data-label="Recurso">Histórico de sintomas</td>
+          <td data-label="Yuka">❌</td>
+          <td data-label="Desrotulando">❌</td>
+          <td data-label="Borakume" class="yes">✅ Premium</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== [4] FEATURES PREMIUM ===== -->
+<section id="premium" class="has-floaters relative pt-[140px] pb-[60px] lg:pt-[90px] md:pt-[90px] sm:pt-[90px] xsm:pt-[90px]">
+  <div class="float-layer" aria-hidden="true">
+    <div class="fi-wrap" data-parallax="0.15" style="top:10%; right:6%;"><span class="fi a" style="font-size:30px;">✨</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.09" style="bottom:12%; left:6%;"><span class="fi b" style="font-size:28px;">🌿</span></div>
+  </div>
+  <div class="container">
+    <div class="title-style-four reveal text-center pb-[70px] lg:pb-10 md:pb-10 sm:pb-10 xsm:pb-10">
+      <div class="sc-title-two text-[15px] tracking-[3px] uppercase pb-[22px] lg:text-[14px] lg:pb-2.5 md:text-[14px] md:pb-2.5 sm:text-[14px] sm:pb-2.5 xsm:text-[14px] xsm:pb-2.5" style="color:#10B981;">Premium</div>
+      <h2 class="main-title font-medium !m-0 tracking-[-1.5px]" style="color:#1F2937;">Desbloqueie <span class="accent-underline green inline-block">seu potencial</span></h2>
+    </div>
+
+    <div class="flex flex-wrap mx-[-12px] xxl:mx-[-24px] grid-3">
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" style="transition-delay:0s;">
+          <div class="icon-circle" style="background-color:#FEF3C7;">🏆<span class="lock-badge">🔒</span></div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Gamificação do Carrinho</h4>
+          <p class="mb-[10px] text-[15px]">Escaneie o carrinho inteiro ou foto da nota fiscal</p>
+          <p class="detail-note" style="color:#3B82F6;">Pontuação mensal + desafio com amigos</p>
+        </div>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" style="transition-delay:0.1s;">
+          <div class="icon-circle" style="background-color:#DBEAFE;">🩺<span class="lock-badge">🔒</span></div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Histórico de Sintomas</h4>
+          <p class="mb-[10px] text-[15px]">Cruzamento de sintomas com aditivos consumidos</p>
+          <p class="detail-note" style="color:#3B82F6;">Identifique seus gatilhos alimentares</p>
+        </div>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="card-style-four text-center relative mt-10 xsm:mt-5 p-[45px_25px_30px] lg:p-[30px_15px_25px] md:p-[30px_15px_25px] sm:p-[30px_15px_25px] xsm:p-[30px_15px_25px] before:content-[''] before:absolute before:shadow-[0px_25px_60px_rgba(10,22,37,0.0555514)] before:z-[-1] before:opacity-0 before:origin-[0_0] before:transition-all before:duration-[0.3s] before:ease-[ease-in-out] before:rounded-[5px] before:scale-x-100 before:scale-y-90 before:inset-0 hover:before:opacity-100 hover:before:scale-[1.0] before:bg-white reveal" style="transition-delay:0.2s;">
+          <div class="icon-circle" style="background-color:#EDE9FE;">🔄<span class="lock-badge">🔒</span></div>
+          <h4 class="font-medium mt-[30px] mb-[15px] text-[22px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px]">Múltiplos Perfis</h4>
+          <p class="mb-[10px] text-[15px]">Mude entre perfis (trabalho vs fim de semana)</p>
+          <p class="detail-note" style="color:#3B82F6;">Recomendações ajustadas por contexto</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== [5] MODELO DE PREÇO ===== -->
+<section id="precos" class="has-floaters relative py-[150px] mt-[80px] lg:py-[80px] md:py-[80px] sm:py-[80px] xsm:py-[80px] lg:mt-[40px] md:mt-[40px] sm:mt-[40px] xsm:mt-[40px]" style="background:#F8FAFE;">
+  <div class="float-layer" aria-hidden="true">
+    <div class="parallax-blob" data-parallax="0.06" style="width:380px; height:380px; bottom:-10%; left:-8%; background:#6EE7B7; opacity:.3;"></div>
+    <div class="fi-wrap" data-parallax="0.14" style="top:8%; right:8%;"><span class="fi b" style="font-size:28px;">🍓</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.10" style="bottom:12%; left:6%;"><span class="fi a" style="font-size:26px;">🥜</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.19" style="top:40%; left:2%;"><span class="fi c" style="font-size:22px;">🌾</span></div>
+  </div>
+  <div class="container">
+    <div class="flex flex-wrap mx-[-12px]">
+      <div class="xl:w-8/12 lg:w-8/12 md:w-9/12 w-full flex-[0_0_auto] px-[12px] max-w-full m-auto">
+        <div class="title-style-four reveal text-center pb-[70px] lg:pb-10 md:pb-10 sm:pb-10 xsm:pb-10">
+          <h2 class="main-title font-medium !m-0 tracking-[-1.5px]" style="color:#1F2937;">Informação alimentar é <span class="accent-underline green inline-block">direito universal</span></h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap mx-[-12px] xxl:mx-[-24px] items-stretch grid-2">
+      <div class="xl:w-6/12 lg:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="pr-column free reveal reveal-left text-center relative p-[40px_40px_45px] rounded-[15px] bg-white lg:p-[25px_20px_30px] md:p-[25px_20px_30px] sm:p-[25px_20px_30px] xsm:p-[25px_20px_30px] mt-10 h-full">
+          <div class="pr-header border-b-[#DDDDDD] border-b border-solid pb-[30px] mb-[35px]">
+            <div style="font-size:32px;">💚</div>
+            <div class="plan text-[28px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px] text-black font-medium mt-[8px]">GRÁTIS</div>
+          </div>
+          <div class="pr-body">
+            <ul class="mb-0 pl-0 list-none text-left">
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">Scanner de código de barras</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">IA de áudio (acessibilidade)</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">Score genérico + seu perfil</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">1.000+ produtos brasileiros</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">Atualização mensal ANVISA</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">Sem anúncios</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:text-[color:var(--prime-three)] before:left-0 before:top-0 before:font-Bootstrap">Sem bloqueios</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:w-6/12 lg:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="pr-column premium reveal reveal-right text-center relative p-[40px_40px_45px] rounded-[15px] lg:p-[25px_20px_30px] md:p-[25px_20px_30px] sm:p-[25px_20px_30px] xsm:p-[25px_20px_30px] mt-10 h-full" style="transition-delay:0.15s;">
+          <div class="pr-header pb-[30px] mb-[35px]">
+            <div style="font-size:32px;">⭐</div>
+            <div class="plan text-[28px] lg:text-[20px] md:text-[20px] sm:text-[20px] xsm:text-[20px] font-medium mt-[8px]">PREMIUM</div>
+            <div class="text-[22px] font-medium mt-[18px]">R$ 10 a R$ 50/mês<br>ou<br>R$ 30 a R$ 100/ano</div>
+          </div>
+          <div class="pr-body">
+            <ul class="mb-0 pl-0 list-none text-left">
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:left-0 before:top-0 before:font-Bootstrap">Tudo acima +</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:left-0 before:top-0 before:font-Bootstrap">Gamificação do carrinho</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:left-0 before:top-0 before:font-Bootstrap">Histórico de sintomas</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:left-0 before:top-0 before:font-Bootstrap">Múltiplos perfis</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:left-0 before:top-0 before:font-Bootstrap">Análise de gatilhos</li>
+              <li class="text-[17px] lg:text-[16px] relative mb-[14px] pl-8 before:content-['\f272'] before:font-bold before:absolute before:left-0 before:top-0 before:font-Bootstrap">Relatórios mensais</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center mt-[35px] text-[15px]" style="font-style: italic;">Voluntário. Você escolhe quanto investir.</p>
+  </div>
+</section>
+
+<!-- ===== [6] SOCIAL PROOF ===== -->
+<section class="has-floaters relative pt-[140px] pb-[60px] lg:pt-[90px] md:pt-[90px] sm:pt-[90px] xsm:pt-[90px]">
+  <div class="float-layer" aria-hidden="true">
+    <div class="fi-wrap hide-mobile" data-parallax="0.10" style="top:6%; left:4%;"><span class="fi a" style="font-size:26px;">🥝</span></div>
+    <div class="fi-wrap" data-parallax="0.16" style="top:14%; right:5%;"><span class="fi c" style="font-size:24px;">🍐</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.12" style="bottom:8%; right:15%;"><span class="fi b" style="font-size:28px;">🌽</span></div>
+  </div>
+  <div class="container">
+    <div class="title-style-four reveal text-center pb-[70px] lg:pb-10 md:pb-10 sm:pb-10 xsm:pb-10">
+      <div class="sc-title-two text-[15px] tracking-[3px] uppercase pb-[22px] lg:text-[14px] lg:pb-2.5 md:text-[14px] md:pb-2.5 sm:text-[14px] sm:pb-2.5 xsm:text-[14px] xsm:pb-2.5" style="color:#10B981;">Depoimentos</div>
+      <h2 class="main-title font-medium !m-0 tracking-[-1.5px]" style="color:#1F2937;">Quem confia <span class="accent-underline green inline-block">em Borakume</span></h2>
+    </div>
+
+    <div class="flex flex-wrap mx-[-12px] xxl:mx-[-24px] testimonial-grid">
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="feedback-block-three reveal shadow-[0px_30px_60px_rgba(19,45,73,0.04)] mb-[30px] p-[40px_30px] rounded-[10px] bg-white h-full">
+          <ul class="mb-0 pl-0 list-none flex rating">
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+          </ul>
+          <p class="text-[17px] leading-[30px] m-[18px_0_30px]">"Finalmente algo que respeita necessidades individuais em vez de dar uma nota genérica pra todo mundo."</p>
+          <div class="flex items-center">
+            <div style="font-size:32px;">👩‍⚕️</div>
+            <h6 class="text-[17px] font-medium !m-0 !pl-[1rem]">Ana Ribeiro <span class="block font-normal text-[14px]" style="color:#9CA3AF;">Nutricionista, USP</span></h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="feedback-block-three reveal shadow-[0px_30px_60px_rgba(19,45,73,0.04)] mb-[30px] p-[40px_30px] rounded-[10px] bg-white h-full">
+          <ul class="mb-0 pl-0 list-none flex rating">
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+          </ul>
+          <p class="text-[17px] leading-[30px] m-[18px_0_30px]">"Como pai de uma criança com APLV, o alerta binário me poupa de ler rótulo por rótulo no mercado."</p>
+          <div class="flex items-center">
+            <div style="font-size:32px;">👨‍👧</div>
+            <h6 class="text-[17px] font-medium !m-0 !pl-[1rem]">Carlos Mendes <span class="block font-normal text-[14px]" style="color:#9CA3AF;">Pai de consumidora com APLV</span></h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="feedback-block-three reveal shadow-[0px_30px_60px_rgba(19,45,73,0.04)] mb-[30px] p-[40px_30px] rounded-[10px] bg-white h-full">
+          <ul class="mb-0 pl-0 list-none flex rating">
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+          </ul>
+          <p class="text-[17px] leading-[30px] m-[18px_0_30px]">"Uso pra comparar custo-benefício de macros antes de comprar. Mudou minha forma de fazer compra."</p>
+          <div class="flex items-center">
+            <div style="font-size:32px;">🏋️</div>
+            <h6 class="text-[17px] font-medium !m-0 !pl-[1rem]">Renata Souza <span class="block font-normal text-[14px]" style="color:#9CA3AF;">Personal trainer</span></h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="feedback-block-three reveal shadow-[0px_30px_60px_rgba(19,45,73,0.04)] mb-[30px] p-[40px_30px] rounded-[10px] bg-white h-full">
+          <ul class="mb-0 pl-0 list-none flex rating">
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+          </ul>
+          <p class="text-[17px] leading-[30px] m-[18px_0_30px]">"A tradução dos códigos químicos é um baita diferencial pra quem é vegano de verdade."</p>
+          <div class="flex items-center">
+            <div style="font-size:32px;">🌱</div>
+            <h6 class="text-[17px] font-medium !m-0 !pl-[1rem]">Lucas Tavares <span class="block font-normal text-[14px]" style="color:#9CA3AF;">Educador vegano</span></h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-6/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <div class="feedback-block-three reveal shadow-[0px_30px_60px_rgba(19,45,73,0.04)] mb-[30px] p-[40px_30px] rounded-[10px] bg-white h-full">
+          <ul class="mb-0 pl-0 list-none flex rating">
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+            <li class="text-[16px] text-[#FFC12B] mr-2"><i class="bi bi-star-fill"></i></li>
+          </ul>
+          <p class="text-[17px] leading-[30px] m-[18px_0_30px]">"Diabética há 12 anos, nunca vi um app olhar pra sódio e açúcar da forma que o Borakume olha."</p>
+          <div class="flex items-center">
+            <div style="font-size:32px;">👵</div>
+            <h6 class="text-[17px] font-medium !m-0 !pl-[1rem]">Marlene Costa <span class="block font-normal text-[14px]" style="color:#9CA3AF;">Paciente diabética</span></h6>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== [7] FAQ ===== -->
+<section id="faq" class="has-floaters relative pt-[140px] pb-[60px] lg:pt-[90px] md:pt-[90px] sm:pt-[90px] xsm:pt-[90px]" style="background:#F8FAFE;">
+  <div class="float-layer" aria-hidden="true">
+    <div class="fi-wrap hide-mobile" data-parallax="0.09" style="top:10%; left:6%;"><span class="fi b" style="font-size:26px;">🫐</span></div>
+    <div class="fi-wrap" data-parallax="0.15" style="bottom:14%; right:7%;"><span class="fi a" style="font-size:24px;">🍐</span></div>
+  </div>
+  <div class="container">
+    <div class="flex flex-wrap mx-[-12px] justify-center">
+      <div class="xl:w-8/12 lg:w-9/12 md:w-10/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+
+        <div class="title-style-four reveal text-center pb-[60px] lg:pb-10 md:pb-10 sm:pb-10 xsm:pb-10">
+          <div class="sc-title-two text-[15px] tracking-[3px] uppercase pb-[22px]" style="color:#10B981;">Dúvidas</div>
+          <h2 class="main-title font-medium !m-0 tracking-[-1.5px]" style="color:#1F2937;">Perguntas <span class="accent-underline green inline-block">frequentes</span></h2>
+        </div>
+
+        <div class="accordion accordion-style-one" id="faqAccordion">
+
+          <div class="accordion-item reveal border mb-[25px] rounded-[10px] border-solid border-[#E9E9E9] bg-white">
+            <div class="accordion-header">
+              <button class="accordion-button font-medium text-[19px] leading-[1.5em] shadow-none text-black transition-all duration-[0.3s] ease-[ease-in-out] p-[24px_28px] rounded-none bg-transparent lg:text-[17px] md:text-[17px] sm:text-[17px] xsm:text-[17px] relative flex items-center w-full text-left border-0 collapsed" type="button" data-toggle-accordion>
+                O que é Borakume?
+                <span class="faq-arrow">+</span>
+              </button>
+            </div>
+            <div class="accordion-collapse collapse" data-accordion-body>
+              <div class="accordion-body p-[0_28px_28px]">
+                <p class="text-[16px] leading-[30px]">App que decodifica alimentos conforme seu perfil de saúde — alergias, doenças crônicas, fitness ou vegano — em vez de dar uma nota genérica igual pra todo mundo.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item reveal border mb-[25px] rounded-[10px] border-solid border-[#E9E9E9] bg-white">
+            <div class="accordion-header">
+              <button class="accordion-button font-medium text-[19px] leading-[1.5em] shadow-none text-black transition-all duration-[0.3s] ease-[ease-in-out] p-[24px_28px] rounded-none bg-transparent lg:text-[17px] md:text-[17px] sm:text-[17px] xsm:text-[17px] relative flex items-center w-full text-left border-0 collapsed" type="button" data-toggle-accordion>
+                Como funciona a pontuação por perfil?
+                <span class="faq-arrow">+</span>
+              </button>
+            </div>
+            <div class="accordion-collapse collapse" data-accordion-body>
+              <div class="accordion-body p-[0_28px_28px]">
+                <p class="text-[16px] leading-[30px]">Cada perfil olha para critérios diferentes: alergênicos recebem score binário (pode ou não pode), crônicos veem nutrientes críticos como sódio e açúcar, fitness vê custo-benefício de macros, e veganos recebem tradução de códigos químicos de origem animal.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item reveal border mb-[25px] rounded-[10px] border-solid border-[#E9E9E9] bg-white">
+            <div class="accordion-header">
+              <button class="accordion-button font-medium text-[19px] leading-[1.5em] shadow-none text-black transition-all duration-[0.3s] ease-[ease-in-out] p-[24px_28px] rounded-none bg-transparent lg:text-[17px] md:text-[17px] sm:text-[17px] xsm:text-[17px] relative flex items-center w-full text-left border-0 collapsed" type="button" data-toggle-accordion>
+                Borakume é gratuito?
+                <span class="faq-arrow">+</span>
+              </button>
+            </div>
+            <div class="accordion-collapse collapse" data-accordion-body>
+              <div class="accordion-body p-[0_28px_28px]">
+                <p class="text-[16px] leading-[30px]">Sim. O scanner, a IA de áudio, o score por perfil e a base de produtos são gratuitos e sem anúncios. O Premium é voluntário e desbloqueia gamificação, histórico de sintomas e múltiplos perfis.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item reveal border mb-[25px] rounded-[10px] border-solid border-[#E9E9E9] bg-white">
+            <div class="accordion-header">
+              <button class="accordion-button font-medium text-[19px] leading-[1.5em] shadow-none text-black transition-all duration-[0.3s] ease-[ease-in-out] p-[24px_28px] rounded-none bg-transparent lg:text-[17px] md:text-[17px] sm:text-[17px] xsm:text-[17px] relative flex items-center w-full text-left border-0 collapsed" type="button" data-toggle-accordion>
+                Quais produtos estão na base de dados?
+                <span class="faq-arrow">+</span>
+              </button>
+            </div>
+            <div class="accordion-collapse collapse" data-accordion-body>
+              <div class="accordion-body p-[0_28px_28px]">
+                <p class="text-[16px] leading-[30px]">Mais de 1.000 produtos brasileiros, com atualização mensal seguindo dados da ANVISA.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item reveal border mb-[25px] rounded-[10px] border-solid border-[#E9E9E9] bg-white">
+            <div class="accordion-header">
+              <button class="accordion-button font-medium text-[19px] leading-[1.5em] shadow-none text-black transition-all duration-[0.3s] ease-[ease-in-out] p-[24px_28px] rounded-none bg-transparent lg:text-[17px] md:text-[17px] sm:text-[17px] xsm:text-[17px] relative flex items-center w-full text-left border-0 collapsed" type="button" data-toggle-accordion>
+                O que ganho como betatester?
+                <span class="faq-arrow">+</span>
+              </button>
+            </div>
+            <div class="accordion-collapse collapse" data-accordion-body>
+              <div class="accordion-body p-[0_28px_28px]">
+                <p class="text-[16px] leading-[30px]">Os primeiros 5.000 betatesters garantem acesso vitalício grátis às funções principais, mais 30 dias de Premium sem custo.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== [8] CTA PRIMÁRIO ===== -->
+<section id="cta" class="has-floaters relative py-[140px] lg:py-[80px] md:py-[80px] sm:py-[80px] xsm:py-[80px] text-center" style="background:#1F2937;">
+  <div class="float-layer" aria-hidden="true" style="opacity:.5;">
+    <div class="parallax-blob" data-parallax="0.08" style="width:340px; height:340px; top:-15%; right:-10%; background:#10B981; opacity:.25;"></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.10" style="top:14%; left:8%;"><span class="fi a" style="font-size:28px;">🌿</span></div>
+    <div class="fi-wrap" data-parallax="0.16" style="top:20%; right:10%;"><span class="fi b" style="font-size:24px;">✨</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.08" style="bottom:10%; right:20%;"><span class="fi c" style="font-size:22px;">💧</span></div>
+  </div>
+  <div class="container">
+    <div class="flex flex-wrap mx-[-12px] justify-center">
+      <div class="xl:w-7/12 lg:w-8/12 md:w-10/12 w-full flex-[0_0_auto] px-[12px] max-w-full reveal reveal-zoom">
+
+        <h2 class="main-title font-medium !m-0 tracking-[-1.5px] text-white text-[42px] lg:text-[32px] md:text-[30px] sm:text-[28px] xsm:text-[26px]">Comece a comer de forma inteligente</h2>
+        <p class="text-[18px] mt-[20px] mb-[45px]" style="color:#D1D5DB;">Primeiros 5.000 betatesters têm acesso vitalício grátis + 30 dias premium</p>
+
+        <form id="subscribe-form" class="flex flex-wrap justify-center mx-[-8px]">
+          <div class="w-full px-[8px] mb-[14px]">
+            <input type="email" name="email" placeholder="seu@email.com" required class="w-full text-[16px] p-[16px_20px] rounded-[8px] border-0">
+          </div>
+          <div class="w-full px-[8px] mb-[20px]">
+            <select name="profile" required class="w-full text-[16px] p-[16px_20px] rounded-[8px] border-0">
+              <option value="">Qual seu perfil?</option>
+              <option value="allergenic">Alergênicos</option>
+              <option value="chronic">Saúde Crônica</option>
+              <option value="fitness">Fitness</option>
+              <option value="vegan">Vegano</option>
+              <option value="not-sure">Ainda não sei</option>
+            </select>
+          </div>
+          <div class="w-full px-[8px]">
+            <button type="submit" class="btn-borakume tran3s leading-[58px] p-[0_45px] rounded-[50px] font-medium text-[18px] w-full">Quero acesso à beta</button>
+          </div>
+        </form>
+
+        <p class="text-[13px] mt-[20px]" style="color:#9CA3AF;">✅ Sem spam. Cancelar a qualquer momento.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== [9] FOOTER ===== -->
+<footer class="site-footer has-floaters relative pt-[60px] pb-[32px]">
+  <div class="float-layer" aria-hidden="true" style="opacity:.35;">
+    <div class="fi-wrap hide-mobile" data-parallax="0.06" style="top:10%; left:8%;"><span class="fi a" style="font-size:22px;">🌱</span></div>
+    <div class="fi-wrap hide-mobile" data-parallax="0.08" style="top:15%; right:10%;"><span class="fi b" style="font-size:20px;">🍀</span></div>
+  </div>
+  <div class="container">
+    <div class="flex flex-wrap mx-[-12px]">
+      <div class="xl:w-4/12 lg:w-4/12 md:w-4/12 w-full flex-[0_0_auto] px-[12px] max-w-full mb-[24px]">
+        <h4>BORAKUME</h4>
+        <p class="text-[14px] mb-[6px]" style="color:#9CA3AF;">© 2026 Borakume</p>
+        <p class="text-[14px]" style="color:#9CA3AF;">Transparência alimentar para todos</p>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-4/12 w-full flex-[0_0_auto] px-[12px] max-w-full mb-[24px]">
+        <h4>LINKS</h4>
+        <ul class="list-none pl-0">
+          <li class="mb-[8px]"><a href="#privacy" class="text-[14px]">Privacy Policy</a></li>
+          <li class="mb-[8px]"><a href="#terms" class="text-[14px]">Termos de Uso</a></li>
+          <li class="mb-[8px]"><a href="mailto:borakume@borakume.com.br" class="text-[14px]">Contato</a></li>
+        </ul>
+      </div>
+
+      <div class="xl:w-4/12 lg:w-4/12 md:w-4/12 w-full flex-[0_0_auto] px-[12px] max-w-full">
+        <h4>SOCIAL</h4>
+        <ul class="list-none pl-0">
+          <li class="mb-[8px]"><a href="https://instagram.com/borakume" target="_blank" rel="noopener" class="text-[14px]">Instagram</a></li>
+          <li class="mb-[8px]"><a href="https://tiktok.com/@borakume" target="_blank" rel="noopener" class="text-[14px]">TikTok</a></li>
+          <li class="mb-[8px]"><a href="https://linkedin.com/company/borakume" target="_blank" rel="noopener" class="text-[14px]">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ===== Profile cards: update example score =====
+  var profileCards = document.querySelectorAll('.card-profile');
+  var scores = {
+    allergenic: "2/10 (contém APLV)",
+    chronic: "6/10 (muito sódio)",
+    fitness: "9/10 (alto cálcio, proteína)",
+    vegan: "10/10 (sem origem animal)"
+  };
+
+  profileCards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      profileCards.forEach(function (c) { c.classList.remove('active'); });
+      this.classList.add('active');
+      updateExampleScore(this.dataset.profile);
+    });
+  });
+
+  function updateExampleScore(profile) {
+    document.getElementById('example-score').textContent = 'Score Borakume: ' + scores[profile];
+    document.getElementById('example-product').classList.remove('hidden');
+  }
+
+  // ===== FAQ accordion (vanilla, mirrors the template's Bootstrap collapse classes) =====
+  document.querySelectorAll('[data-toggle-accordion]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var body = btn.closest('.accordion-item').querySelector('[data-accordion-body]');
+      btn.classList.toggle('collapsed');
+      body.classList.toggle('show');
+    });
+  });
+
+  // ===== Scroll-reveal animations for sections/cards =====
+  (function () {
+    var revealEls = document.querySelectorAll('.reveal');
+    if (!revealEls.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      revealEls.forEach(function (el) { el.classList.add('in-view'); });
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+    revealEls.forEach(function (el) { observer.observe(el); });
+  })();
+
+  // ===== Scroll parallax for floating icons =====
+  (function () {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    var items = document.querySelectorAll('[data-parallax]');
+    if (!items.length) return;
+
+    var ticking = false;
+    function update() {
+      var scrollY = window.scrollY || window.pageYOffset;
+      items.forEach(function (el) {
+        var speed = parseFloat(el.dataset.parallax) || 0.1;
+        el.style.transform = 'translateY(' + (-scrollY * speed) + 'px)';
+      });
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        window.requestAnimationFrame(update);
+        ticking = true;
+      }
+    }, { passive: true });
+    update();
+  })();
+
+  // ===== Subscribe form =====
+  var form = document.getElementById('subscribe-form');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = form.querySelector('input[name="email"]').value;
+    var profile = form.querySelector('select[name="profile"]').value;
+    console.log({ email: email, profile: profile });
+    alert('Obrigado! Cheque seu email em 5 minutos.');
+    form.reset();
+  });
+</script>
+
+</body>
+</html>
